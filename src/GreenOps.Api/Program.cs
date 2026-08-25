@@ -42,15 +42,7 @@ else
 
 builder.Services.AddScoped<ISciCalculatorService, SciCalculatorService>();
 builder.Services.AddScoped<ICodeAnalyzerService, CodeAnalyzerService>();
-builder.Services.AddScoped<OllamaAiAdvisor>();
-
-// Ollama HTTP client — points to local Ollama or configured URL
-var ollamaUrl = builder.Configuration["Ollama:BaseUrl"] ?? "http://localhost:11434/";
-builder.Services.AddHttpClient<OllamaAiAdvisor>(c =>
-{
-    c.BaseAddress = new Uri(ollamaUrl);
-    c.Timeout = TimeSpan.FromSeconds(30);
-});
+builder.Services.AddScoped<AzureOpenAiAdvisor>();   // Azure OpenAI — config via AzureOpenAI:* keys
 
 // Background polling service
 builder.Services.AddHostedService<ResourcePollingBackgroundService>();
