@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GreenOps.Api/GreenOps.Api.csproj" />
+    <Project Path="src/GreenOps.CodeAnalyzer/GreenOps.CodeAnalyzer.csproj" />
+    <Project Path="src/GreenOps.ResourceMonitor/GreenOps.ResourceMonitor.csproj" />
+    <Project Path="src/GreenOps.SciCalculator/GreenOps.SciCalculator.csproj" />
+    <Project Path="src/GreenOps.Shared/GreenOps.Shared.csproj" />
+  </Folder>
+</Solution>
