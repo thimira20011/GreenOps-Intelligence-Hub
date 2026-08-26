@@ -61,6 +61,7 @@ builder.Services.AddOpenTelemetry()
 
 // ── Swagger / OpenAPI ──────────────────────────────────────────────────────
 builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
@@ -70,6 +71,15 @@ using (var scope = app.Services.CreateScope())
     var ctx = scope.ServiceProvider.GetRequiredService<GreenOpsDbContext>();
     await ctx.Database.EnsureCreatedAsync();
 }
+
+// ── Swagger UI ─────────────────────────────────────────────────────────────
+app.MapOpenApi();                   // exposes /openapi/v1.json
+app.UseSwaggerUI(c =>
+{
+    c.SwaggerEndpoint("/openapi/v1.json", "GreenOps API v1");
+    c.RoutePrefix = "swagger";      // http://localhost:PORT/swagger
+    c.DocumentTitle = "🌿 GreenOps Intelligence Hub API";
+});
 
 // ── Prometheus metrics endpoint ────────────────────────────────────────────
 app.UseMetricServer();          // exposes /metrics for Prometheus scraping
