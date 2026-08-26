@@ -15,7 +15,7 @@ namespace GreenOps.CodeAnalyzer;
 /// </summary>
 public class CodeAnalyzerService(
     GreenOpsDbContext db,
-    AzureOpenAiAdvisor aiAdvisor,
+    GroqAiAdvisor aiAdvisor,
     ILogger<CodeAnalyzerService> logger) : ICodeAnalyzerService
 {
     public async Task<IReadOnlyList<CodeIssue>> AnalyzeAsync(

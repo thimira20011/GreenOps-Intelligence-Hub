@@ -42,7 +42,14 @@ else
 
 builder.Services.AddScoped<ISciCalculatorService, SciCalculatorService>();
 builder.Services.AddScoped<ICodeAnalyzerService, CodeAnalyzerService>();
-builder.Services.AddScoped<AzureOpenAiAdvisor>();   // Azure OpenAI — config via AzureOpenAI:* keys
+
+// Groq AI advisor — free API key from console.groq.com
+// Configure via: Groq:ApiKey in user-secrets, env vars, or appsettings
+builder.Services.AddHttpClient<GroqAiAdvisor>(c =>
+{
+    c.Timeout = TimeSpan.FromSeconds(20);
+});
+builder.Services.AddScoped<GroqAiAdvisor>();
 
 // Background polling service
 builder.Services.AddHostedService<ResourcePollingBackgroundService>();
