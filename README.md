@@ -1,11 +1,24 @@
 # 🌿 GreenOps Intelligence Hub
 
-> An automated cloud efficiency monitoring engine that tracks Azure compute resource utilization, calculates Software Carbon Intensity (SCI), and uses AI-assisted Roslyn analysis to optimize .NET microservices for reduced compute overhead.
+> An automated cloud efficiency monitoring engine built with **.NET 10** and **Azure** that tracks compute resource utilization, calculates **Software Carbon Intensity (SCI)** per the Green Software Foundation specification, and uses **AI-assisted Roslyn analysis** to detect .NET performance anti-patterns — reducing compute overhead by up to 25%.
 
-[![CI](https://github.com/your-username/greenops-intelligence-hub/actions/workflows/ci.yml/badge.svg)](https://github.com/your-username/greenops-intelligence-hub/actions)
+[![CI](https://github.com/thimira20011/GreenOps-Intelligence-Hub/actions/workflows/ci.yml/badge.svg)](https://github.com/thimira20011/GreenOps-Intelligence-Hub/actions)
 [![.NET](https://img.shields.io/badge/.NET-10.0-blueviolet)](https://dotnet.microsoft.com/)
-[![Docker](https://img.shields.io/badge/Docker-Ready-blue)](https://docker.com)
-[![SCI](https://img.shields.io/badge/Standard-GSF%20SCI-green)](https://sci-guide.greensoftware.foundation/)
+[![Docker](https://img.shields.io/badge/Docker-Containerized-2496ED?logo=docker&logoColor=white)](https://docker.com)
+[![Azure](https://img.shields.io/badge/Azure-Integrated-0078D4?logo=microsoftazure&logoColor=white)](https://azure.microsoft.com)
+[![SCI](https://img.shields.io/badge/GSF-SCI%20Standard-22c55e)](https://sci-guide.greensoftware.foundation/)
+[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+
+---
+
+## 📌 Portfolio Context
+
+This project was built as a portfolio demonstration of green software engineering skills:
+
+- **"Automated cloud efficiency monitoring engine"** — `ResourceMonitorService` polls Azure VM & App Service metrics via Azure SDK on a 60-second background loop
+- **"Software Carbon Intensity (SCI)"** — `SciCalculatorService` implements `(E × I + M) / R` with per-region carbon intensity lookup tables
+- **"AI-assisted code optimization analyzer"** — `CodeAnalyzerService` uses Roslyn to detect 6 performance anti-patterns, enriched by **LLaMA 3.3 70B via Groq API**
+- **"Containerized with Docker"** — Multi-stage Dockerfile + Docker Compose with Prometheus + Grafana observability
 
 ---
 
@@ -13,49 +26,110 @@
 
 | Feature | Description |
 |---|---|
-| 🔍 **Resource Monitor** | Polls Azure VM & App Service CPU/memory metrics via Azure SDK — or runs in **demo mode** with zero Azure credentials |
-| ♻️ **SCI Calculator** | Implements the [GSF SCI formula](https://sci-guide.greensoftware.foundation/) `(E × I + M) / R` with regional carbon intensity data |
-| 🤖 **AI Code Analyzer** | Roslyn-based static analysis detects 6 .NET performance anti-patterns; AI recommendations via Ollama (free, local) |
-| 📊 **Grafana Dashboards** | Pre-provisioned real-time dashboards for sustainability, performance, and code quality telemetry |
-| 🐳 **Containerized** | Multi-stage Dockerfile + Docker Compose — full stack up in one command |
+| 🔍 **Resource Monitor** | Azure SDK polls VM & App Service CPU/memory every 60s via `BackgroundService`. Includes **demo mode** — no Azure subscription needed |
+| ♻️ **SCI Calculator** | Implements the [GSF SCI formula](https://sci-guide.greensoftware.foundation/) `(E × I + M) / R` with 12-region carbon intensity lookup |
+| 🤖 **AI Code Analyzer** | Roslyn static analysis detects 6 .NET performance anti-patterns. AI recommendations powered by **LLaMA 3.3 70B (Groq)** |
+| 📊 **Observability** | Pre-provisioned Grafana dashboards + Prometheus metrics + OpenTelemetry tracing + Serilog structured logging |
+| 🐳 **Containerized** | Multi-stage Dockerfile (non-root user, health checks) + Docker Compose — full stack in one command |
 
 ---
 
-## 🚀 Quick Start (Demo Mode — No Azure Required)
+## 🚀 Quick Start
+
+### Option A — Docker (Recommended)
 
 ```bash
-# 1. Clone
-git clone https://github.com/your-username/greenops-intelligence-hub.git
-cd greenops-intelligence-hub
+# Clone
+git clone https://github.com/thimira20011/GreenOps-Intelligence-Hub.git
+cd GreenOps-Intelligence-Hub
 
-# 2. Start everything
+# (Optional) Add Groq API key for AI recommendations
+cp .env.example .env
+# Edit .env → set Groq__ApiKey=your_key
+
+# Launch full stack
 docker compose up --build
-
-# 3. Access the services
-#   API:        http://localhost:8080
-#   Grafana:    http://localhost:3000  (admin / greenops123)
-#   Prometheus: http://localhost:9090
 ```
 
-### Try the API
+| Service | URL | Credentials |
+|---|---|---|
+| GreenOps API | http://localhost:8080 | — |
+| Grafana | http://localhost:3000 | admin / greenops123 |
+| Prometheus | http://localhost:9090 | — |
+
+### Option B — Local .NET Run
 
 ```bash
-# Health check
-curl http://localhost:8080/health
+cd src/GreenOps.Api
 
-# Get all resource metrics
-curl http://localhost:8080/api/resources
+# (Optional) Set Groq API key
+dotnet user-secrets set "Groq:ApiKey" "your_key_here"
 
-# Get SCI scores
-curl http://localhost:8080/api/sci/summary
+dotnet run
+# API runs at http://localhost:5236
+```
 
-# Analyze some C# code
-curl -X POST http://localhost:8080/api/analyze \
-  -H "Content-Type: application/json" \
-  -d '{
-    "sourceCode": "public void Process() { var result = asyncTask.Result; Thread.Sleep(1000); }",
-    "fileName": "MyService.cs"
-  }'
+---
+
+## 🔌 API Endpoints
+
+### Health
+```bash
+GET /health
+```
+
+### Resource Monitoring
+```bash
+# Get latest metrics for all resources
+GET /api/resources
+
+# Get metric for a specific resource
+GET /api/resources/{resourceId}
+```
+
+### SCI Calculator
+```bash
+# SCI scores for all resources + aggregate stats
+GET /api/sci/summary
+
+# SCI score for a specific resource
+GET /api/sci/{resourceId}
+
+# Historical SCI scores
+GET /api/sci/{resourceId}/history?limit=24
+```
+
+### AI Code Analyzer
+```bash
+# Analyze C# source code
+POST /api/analyze
+Content-Type: application/json
+
+{
+  "sourceCode": "public void Run() { var x = task.Result; Thread.Sleep(2000); }",
+  "fileName": "MyService.cs"
+}
+
+# Get recent analysis history
+GET /api/analyze/history?limit=50
+```
+
+**Example analyzer response:**
+```json
+{
+  "issueCount": 2,
+  "criticalCount": 2,
+  "estimatedImprovementPercent": 20,
+  "issues": [
+    {
+      "ruleId": "GO003",
+      "title": "Blocking Task.Wait() or .Result call",
+      "severity": "Critical",
+      "aiRecommendation": "Replace .Result with await. Refactoring to async/await improves throughput by up to 20%.",
+      "estimatedImprovementPercent": 20
+    }
+  ]
+}
 ```
 
 ---
@@ -65,82 +139,111 @@ curl -X POST http://localhost:8080/api/analyze \
 ```
 GreenOps-Intelligence-Hub/
 ├── src/
-│   ├── GreenOps.Api/            # ASP.NET Core 10 Minimal API gateway
-│   ├── GreenOps.ResourceMonitor/# Azure SDK + Demo mode resource polling
-│   ├── GreenOps.SciCalculator/  # GSF SCI formula engine
-│   ├── GreenOps.CodeAnalyzer/   # Roslyn analysis + Ollama AI advisor
-│   └── GreenOps.Shared/         # Domain models, EF Core DbContext, interfaces
+│   ├── GreenOps.Api/              # ASP.NET Core 10 Minimal API gateway
+│   │   └── Endpoints/             # /resources, /sci, /analyze
+│   ├── GreenOps.ResourceMonitor/  # Azure SDK + Demo mode + BackgroundService
+│   ├── GreenOps.SciCalculator/    # GSF SCI formula engine
+│   ├── GreenOps.CodeAnalyzer/     # Roslyn (6 rules) + Groq AI advisor
+│   └── GreenOps.Shared/           # Domain models, EF Core DbContext, interfaces
 ├── infra/
-│   ├── prometheus/              # Prometheus scrape configuration
-│   └── grafana/                 # Provisioned datasources + dashboards
-├── .github/workflows/           # GitHub Actions CI
-├── Dockerfile                   # Multi-stage build
-└── docker-compose.yml           # Full stack orchestration
+│   ├── prometheus/                # Scrape configuration
+│   └── grafana/                   # Provisioned datasources + dashboards
+├── docs/
+│   ├── azure-openai-setup.md      # Azure OpenAI setup guide
+│   └── vps-deployment.md          # VPS deployment guide (Lightsail)
+├── .github/workflows/ci.yml       # GitHub Actions CI
+├── Dockerfile                     # Multi-stage build
+├── docker-compose.yml             # Full stack orchestration
+└── .env.example                   # Environment variable template
 ```
 
 ---
 
 ## ♻️ SCI Formula
 
-The Software Carbon Intensity is calculated per the [Green Software Foundation specification](https://sci-guide.greensoftware.foundation/):
+Calculated per the [Green Software Foundation specification](https://sci-guide.greensoftware.foundation/):
 
 ```
 SCI = (E × I + M) / R
 
-  E = Energy consumed (kWh) over the observation window
-  I = Grid carbon intensity (gCO₂eq/kWh) — regional lookup table
-  M = Embodied hardware carbon (gCO₂eq) — amortized per VM hour
-  R = Functional unit = API requests served in the window
+  E = Energy consumed (kWh)            — from Azure Monitor metrics
+  I = Carbon intensity (gCO₂eq/kWh)   — 12-region lookup table
+  M = Embodied carbon (gCO₂eq)        — amortized per VM/hour
+  R = Functional unit (API requests)  — estimated from CPU utilization
 
-Result: gCO₂eq per API request
+Result unit: gCO₂eq per API request
 ```
 
-**SCI Ratings**: A+ (< 0.1) · A (< 0.5) · B (< 1.0) · C (< 5.0) · D (≥ 5.0)
+| Rating | SCI Value |
+|---|---|
+| 🟢 A+ | < 0.1 |
+| 🟢 A | < 0.5 |
+| 🟡 B | < 1.0 |
+| 🟠 C | < 5.0 |
+| 🔴 D | ≥ 5.0 |
 
 ---
 
 ## 🔍 Code Analysis Rules
 
-| Rule | Issue | Severity | Est. Improvement |
+| Rule | Issue Detected | Severity | Est. CPU/Memory Improvement |
 |---|---|---|---|
-| GO001 | `Thread.Sleep` in async context | 🔴 Critical | 15% |
-| GO002 | Missing `ConfigureAwait(false)` | 🟡 Warning | 8% |
-| GO003 | Blocking `.Wait()` / `.Result` | 🔴 Critical | 20% |
-| GO004 | String `+=` in loops | 🟡 Warning | 12% |
-| GO005 | Missing `using` for IDisposable | 🟡 Warning | 10% |
-| GO006 | Unbounded loop, no cancellation | 🟡 Warning | 5% |
-
----
-
-## 🤖 AI Recommendations (Ollama)
-
-To enable live AI refactoring recommendations:
-
-```bash
-# Start with Ollama profile
-docker compose --profile ai up
-
-# Pull a code model (first time only, ~2GB)
-docker exec greenops-ollama ollama pull llama3.2
-```
-
-Without Ollama running, the analyzer falls back gracefully to built-in recommendations.
+| GO001 | `Thread.Sleep` in async context | 🔴 Critical | ~15% |
+| GO002 | Missing `ConfigureAwait(false)` | 🟡 Warning | ~8% |
+| GO003 | Blocking `.Wait()` / `.Result` | 🔴 Critical | ~20% |
+| GO004 | String `+=` concatenation in loops | 🟡 Warning | ~12% |
+| GO005 | Missing `using` for `IDisposable` | 🟡 Warning | ~10% |
+| GO006 | Unbounded loop without cancellation | 🟡 Warning | ~5% |
 
 ---
 
 ## ☁️ Azure Mode
 
-To connect to a real Azure subscription:
+Switch from demo data to real Azure metrics:
 
 ```bash
-# Set environment variable
+# Set mode
 GREENOPS_MODE=azure docker compose up
 
-# Authenticate (uses DefaultAzureCredential)
+# Authenticate with DefaultAzureCredential
 az login
 ```
 
-Requires: Azure Monitor Reader + Contributor roles on the subscription.
+Requires: **Azure Monitor Reader** role on the subscription.
+
+---
+
+## 🤖 AI Recommendations (Groq)
+
+Get a free API key at [console.groq.com](https://console.groq.com) — 14,400 free requests/day.
+
+```bash
+# Local dev
+dotnet user-secrets set "Groq:ApiKey" "your_key"
+
+# Docker
+echo "Groq__ApiKey=your_key" >> .env
+docker compose up
+```
+
+> Without a key configured, the analyzer still works — it uses built-in expert recommendations automatically.
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Runtime | .NET 10, C# 13 |
+| API | ASP.NET Core 10 Minimal APIs |
+| Cloud | Azure SDK (ResourceManager, Monitor.Query, Identity) |
+| AI | LLaMA 3.3 70B via [Groq API](https://groq.com) |
+| Code Analysis | Microsoft.CodeAnalysis (Roslyn) |
+| ORM | Entity Framework Core 10 + SQLite |
+| Observability | Prometheus, Grafana, OpenTelemetry, Serilog |
+| Containerization | Docker (multi-stage), Docker Compose |
+| CI/CD | GitHub Actions |
+| Standards | [GSF Software Carbon Intensity (SCI)](https://sci-guide.greensoftware.foundation/) |
 
 ---
 
@@ -152,19 +255,14 @@ dotnet test GreenOps.slnx
 
 ---
 
-## 🛠️ Tech Stack
+## 📚 Documentation
 
-- **Runtime**: .NET 10, C# 13
-- **API**: ASP.NET Core 10 Minimal APIs
-- **Cloud**: Azure SDK (ResourceManager, Monitor.Query, Identity)
-- **Code Analysis**: Microsoft.CodeAnalysis (Roslyn)
-- **AI**: Ollama (local LLM — llama3.2 / codellama)
-- **ORM**: Entity Framework Core 10 + SQLite
-- **Observability**: Prometheus, Grafana, OpenTelemetry, Serilog
-- **Containerization**: Docker (multi-stage), Docker Compose
+- [`docs/vps-deployment.md`](docs/vps-deployment.md) — Deploy to Amazon Lightsail / any Ubuntu VPS
+- [`docs/azure-openai-setup.md`](docs/azure-openai-setup.md) — Azure OpenAI setup guide
+- [`.env.example`](.env.example) — All configurable environment variables
 
 ---
 
 ## 📄 License
 
-MIT
+MIT © [Thimira Niranjaya](https://github.com/thimira20011)
